@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-intro">
+  <div class="container">
+    <p class="eyebrow gold">TRẢI NGHIỆM CỦA BẠN</p>
+    <h1>Hồ sơ <em>ẩm thực.</em></h1>
+    <p>Quản lý thông tin cá nhân, sở thích ăn uống và đổi mật khẩu để bảo vệ tài khoản.</p>
+  </div>
+</section>
+<section class="container section">
+  <div class="hk-profile-hero">
+    {% if profile_obj.cover %}<img src="{{ profile_obj.cover.url }}" class="hk-profile-cover" alt="Ảnh bìa hồ sơ">{% endif %}
+    <div class="hk-profile-summary"><span class="hk-avatar big">{% if profile_obj.avatar %}<img src="{{ profile_obj.avatar.url }}" alt="Ảnh đại diện">{% else %}{{ user.username|slice:':1'|upper }}{% endif %}</span>
+    <div><h2>{{ user.get_full_name|default:user.username }}</h2>{% if hk_premium %}<span class="hk-premium-pill">♛ Premium</span>{% endif %}<p><a href="{% url 'settings_page' %}">Cài đặt & ảnh bìa</a> · Tin nhắn & thông báo đã được tách riêng: <a href="{% url 'hk_messages' %}">Tin nhắn</a> · <a href="{% url 'hk_notifications' %}">Thông báo</a></p></div></div>
+    <form method="post" action="{% url 'profile' %}" enctype="multipart/form-data" data-ajax-refresh="main" class="hk-avatar-upload">{% csrf_token %}<input type="hidden" name="form_kind" value="avatar"><label for="hk-avatar-file">Chọn ảnh đại diện</label>{{ avatar_form.avatar }}{% for error in avatar_form.avatar.errors %}<p class="text-warning">{{ error }}</p>{% endfor %}<button type="submit" class="btn-primary-dark">Xác nhận ảnh</button></form>
+  </div>
+  <div id="profileWorkspace" class="row g-5">
+    <div class="col-xl-7">
+      <div class="account-card profile-panel-dark">
+        <p class="eyebrow gold mb-2">Thiết lập cá nhân</p>
+        <h2>Cấu hình sở thích <em>món ăn</em></h2>
+        <form data-ajax-component="profile" method="post" class="mt-4">
+          {% csrf_token %}
+          <input type="hidden" name="form_kind" value="preferences">
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-help form-help-light">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="btn-primary-dark">Lưu sở thích</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-xl-5">
+      <div class="account-card mb-4">
+        <p class="eyebrow green mb-2">Tài khoản của bạn</p>
+        <h3 class="mb-3">Thông tin cá nhân</h3>
+        <form data-ajax-component="profile" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="form_kind" value="account">
+          {% for field in account_form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="btn-primary-dark">Lưu thông tin</button>
+        </form>
+        <a href="{% url 'password_change' %}" class="btn btn-outline-secondary mt-3">Đổi mật khẩu</a>
+      </div>
+      <div class="account-card">
+        <p class="eyebrow green mb-2">Thư viện cá nhân</p>
+        <h3 class="mb-3">Món ăn đã lưu</h3>
+        <div class="favorite-list">
+          {% for item in favorites %}
+            <p class="profile-link"><a href="{{ item.recipe.get_absolute_url }}">{{ item.recipe.title }} ↗</a></p>
+          {% empty %}
+            <p>Bạn chưa lưu công thức nào.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Giá WinMart | HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="container section">
+  <div class="page-intro"><p class="eyebrow green">TỰ ĐỘNG ĐỒNG BỘ</p>
+    <h1>Giá nguyên liệu <em>WinMart</em></h1>
+    <p>Giá tham khảo qua nền tảng DuLieu.dev, độc lập với WinMart. Được đồng bộ bằng lệnh theo lịch; không phải giá giao dịch cam kết.</p><p><a href="{% url 'foodapi_market' %}">Xem bảng giá thị trường Việt Nam tự động qua FoodAPI (nguồn khác WinMart)</a></p>
+    <p><strong>{{ready}}</strong> / {{count}} nguyên liệu có giá mới nhất. {% if latest %}Lần chạy: {{latest.started_at|date:'d/m/Y H:i'}} · {{latest.matched}} khớp, {{latest.skipped}} chờ xác minh, {{latest.errors}} lỗi.{% else %}Chưa có lần chạy đồng bộ nào.{% endif %}</p>
+    <p><a class="btn btn-success" href="{% url 'admin:winmart_sync_winmartprice_changelist' %}">Quản trị ghép SKU / xem lịch sử</a></p>
+  </div>
+  <div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>Nguyên liệu</th><th>Sản phẩm WinMart được ghép</th><th>Giá gói hàng</th><th>Đơn giá</th><th>Ngày nguồn</th><th>Trạng thái</th></tr></thead>
+    <tbody>{% for p in entries %}<tr>
+    <td>{{p.ingredient.name}}</td><td>{{p.product_name|default:'Chưa xác định'}}</td>
+    <td>{% if p.package_price %}{{p.package_price|floatformat:0}} ₫{% else %}—{% endif %}</td>
+    <td>{% if p.unit_price %}{{p.unit_price|floatformat:2}} ₫/{{p.base_unit}}{% else %}—{% endif %}</td>
+    <td>{{p.observed_on|date:'d/m/Y'|default:'—'}}</td><td>{{p.get_status_display}}{% if p.message %}<small class="d-block text-muted">{{p.message}}</small>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6">Chưa đồng bộ. Sau khi cấu hình DULIEU_API_KEY gói Pro, chạy python manage.py sync_winmart_prices.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

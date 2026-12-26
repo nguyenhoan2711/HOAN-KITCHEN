@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Vòng quay may mắn · HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <div class="container">
+        <p class="eyebrow gold">HOAN KITCHEN · ƯU ĐÃI</p>
+        <h1>Vòng quay <em>may mắn</em></h1>
+        <p>Mỗi tài khoản có một lượt quay mỗi ngày.</p>
+    </div>
+</section>
+<section class="container section hk-commerce">
+    <div class="hk-wheel-panel">
+        <div class="hk-wheel-wrap">
+            <span class="hk-wheel-pointer" aria-hidden="true">▼</span>
+            <div class="hk-wheel"
+                 data-prize-source="{% url 'wheel_prizes' %}"
+                 aria-label="Vòng quay phần thưởng">
+                <span>HOAN KITCHEN</span>
+            </div>
+        </div>
+
+        <h2>Thử vận may của bạn</h2>
+        <p id="wheelResult" role="status" aria-live="polite">
+            {% if today_spin %}
+                Hôm nay bạn nhận được: <strong>{{ today_spin.prize.name }}</strong>
+            {% elif prizes %}
+                Nhấn nút quay để nhận phần thưởng.
+            {% else %}
+                Hiện chưa có phần thưởng. Vui lòng quay lại sau.
+            {% endif %}
+        </p>
+
+        <form id="hkSpinForm" method="post" action="{% url 'wheel_spin' %}">
+            {% csrf_token %}
+            <button class="btn-primary-dark" type="submit" {% if today_spin or not prizes %}disabled{% endif %}>
+                {% if today_spin %}Đã quay hôm nay{% else %}Quay ngay{% endif %}
+            </button>
+        </form>
+
+        <div class="hk-spin-prize-area">
+            <h3>Phần thưởng còn lại <span id="hkPrizeCount">({{ prizes|length }})</span></h3>
+            <div class="hk-spin-prizes" id="hkRemainingPrizes">
+                {% for prize in prizes %}<span data-prize-id="{{ prize.pk }}">{{ prize.name }}</span>
+                {% empty %}<p>Hiện chưa còn phần thưởng.</p>{% endfor %}
+            </div>
+        </div>
+
+        <p class="hk-wheel-note">Khi trúng thưởng, kết quả sẽ hiện ngay trên màn hình và được lưu trong mục Thông báo.</p>
+        <a class="hk-wheel-inbox" href="{% url 'hk_notifications' %}">Xem thông báo & phần thưởng →</a>
+    </div>
+</section>
+{% endblock %}

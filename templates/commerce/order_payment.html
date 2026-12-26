@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load commerce_extras %}
+{% block title %}Thanh toán đơn hàng · HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="page-intro"><div class="container"><p class="eyebrow gold">HOAN KITCHEN · ĐƠN HÀNG</p><h1>Thanh toán <em>đơn hàng #{{ order.pk }}</em></h1><p>Quét mã QR và kiểm tra đúng số tiền, nội dung chuyển khoản.</p></div></section>
+<section class="container section"><div class="hk-payment-card hk-panel">
+<div class="hk-payment-facts">
+<div><small>Đơn hàng</small><h2>#{{ order.pk }}</h2></div>
+<div><small>Tổng thanh toán</small><h2>{{ payment.amount|vnd }} ₫</h2></div>
+<div><small>Nội dung chuyển khoản</small><strong>{{ payment.order_code }}</strong></div>
+<div><small>Hạn thanh toán</small><strong>{{ payment.expires_at|date:'d/m/Y H:i' }}</strong></div>
+</div>
+{% if qr_url %}<div class="hk-qr-panel"><img src="{{ qr_url }}" alt="Mã QR thanh toán đơn hàng"><p>Quét QR bằng ứng dụng ngân hàng. Nhập đúng nội dung <strong>{{ payment.order_code }}</strong>.</p></div>
+{% else %}<p class="alert alert-warning">Chưa cấu hình tài khoản nhận thanh toán VietQR. Vui lòng liên hệ cửa hàng.</p>{% endif %}
+<div class="hk-payment-status" id="hkOrderPaymentStatus" data-source="{% url 'shop_order_payment_status' payment.pk %}">
+{% if payment.status == 'paid' %}<span class="hk-premium-pill">✓ Đã xác minh thanh toán</span><p>Cửa hàng sẽ sớm xử lý đơn hàng của bạn.</p>
+{% elif payment.status == 'expired' %}<strong>Yêu cầu thanh toán đã hết hạn.</strong><p>Vui lòng liên hệ cửa hàng để được hỗ trợ.</p>
+{% else %}<strong>Đang chờ xác nhận giao dịch</strong><p>Đơn hàng chỉ được xác nhận khi hệ thống nhận thông báo thanh toán hợp lệ từ ngân hàng.</p>{% endif %}
+</div>
+<div class="d-flex gap-2 flex-wrap mt-3"><a class="btn-primary-dark" href="{% url 'shop_orders' %}">Theo dõi đơn hàng</a><a class="btn btn-outline-secondary" href="{% url 'shop' %}">Tiếp tục mua sắm</a></div>
+</div></section>
+{% endblock %}

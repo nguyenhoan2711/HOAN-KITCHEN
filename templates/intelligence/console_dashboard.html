@@ -1,0 +1,100 @@
+{% extends "intelligence/console_base.html" %}
+{% load intelligence_tags %}
+{% block console_content %}
+<div class="console-grid-four mb-4">
+  <div class="stat-card"><h2>{{ recipe_count }}</h2><p>Công thức</p></div>
+  <div class="stat-card"><h2>{{ member_count }}</h2><p>Thành viên</p></div>
+  <div class="stat-card"><h2>{{ staff_count }}</h2><p>Nhân sự quản lý</p></div>
+  <div class="stat-card"><h2>{{ pending }}</h2><p>Đánh giá chờ duyệt</p></div>
+</div>
+<div class="console-grid-four mb-4">
+  <div class="stat-card"><h2>{{ published_recipe_count }}</h2><p>Công thức đang hiển thị</p></div>
+  <div class="stat-card"><h2>{{ draft_recipe_count }}</h2><p>Công thức bản nháp / đã ẩn</p></div>
+  <div class="stat-card"><h2>{{ category_count }}</h2><p>Danh mục</p></div>
+  <div class="stat-card"><h2>{{ ingredient_count }}</h2><p>Nguyên liệu</p></div>
+</div>
+<div class="console-grid-two mb-4">
+  <div class="account-card console-panel">
+    <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+      <div>
+        <p class="eyebrow green mb-2">Thống kê tương tác</p>
+        <h2>Biểu đồ lượt yêu thích theo thời gian</h2>
+      </div>
+      <select id="metric-period" class="form-select" style="max-width:220px">
+        <option value="day">24 giờ</option>
+        <option value="week" selected>7 ngày</option>
+        <option value="month">30 ngày</option>
+        <option value="quarter">90 ngày</option>
+      </select>
+    </div>
+    <p id="metric-summary" aria-live="polite" class="mt-2"></p>
+    <div class="chart-scroll"><canvas id="favorite-chart" height="110" aria-label="Lượt lưu yêu thích theo ngày" role="img"></canvas></div>
+    <h3 class="mt-4">Công thức được lưu nhiều nhất trong kỳ</h3>
+    <div id="metric-top"></div>
+    <small>Biểu đồ sử dụng dữ liệu lưu món thực tế của người dùng, không tạo số liệu minh họa giả.</small>
+  </div>
+  <div class="account-card console-panel">
+    <p class="eyebrow green mb-2">Truy cập nhanh</p>
+    <h2>Các nhóm chức năng</h2>
+    <div class="console-quick-grid">
+      <a class="console-quick-card" href="{% url 'console_records' 'cong-thuc' %}"><strong>Quản lý công thức</strong><span>{{ recipe_count }} bản ghi</span></a>
+      <a class="console-quick-card" href="{% url 'console_records' 'danh-muc' %}"><strong>Quản lý danh mục</strong><span>{{ category_count }} danh mục</span></a>
+      <a class="console-quick-card" href="{% url 'console_records' 'nguyen-lieu' %}"><strong>Quản lý nguyên liệu</strong><span>{{ ingredient_count }} nguyên liệu</span></a>
+      <a class="console-quick-card" href="{% url 'console_records' 'thuc-don' %}"><strong>Quản lý thực đơn</strong><span>{{ mealplan_count }} kế hoạch bữa ăn</span></a>
+      <a class="console-quick-card" href="{% url 'console_records' 'binh-luan' %}"><strong>Đánh giá & bình luận</strong><span>{{ pending }} chờ duyệt</span></a>
+      <a class="console-quick-card" href="{% url 'console_users' %}"><strong>Tài khoản người dùng</strong><span>{{ section_counts|get_item:'tai-khoan' }} tài khoản</span></a>
+    </div>
+  </div>
+</div>
+<div class="console-grid-two">
+  <div class="account-card console-panel">
+    <p class="eyebrow green mb-2">Chỉ số hệ thống</p>
+    <h2>Tổng hợp nhanh</h2>
+    <div class="summary-list">
+      <div><span>Lượt yêu thích hiện có</span><strong>{{ favorite_count }}</strong></div>
+      <div><span>Danh sách mua sắm</span><strong>{{ shopping_count }}</strong></div>
+      <div><span>Danh mục món ăn</span><strong>{{ category_count }}</strong></div>
+      <div><span>Nguyên liệu</span><strong>{{ ingredient_count }}</strong></div>
+    </div>
+  </div>
+  <div class="account-card console-panel">
+    <p class="eyebrow green mb-2">Theo dõi thao tác</p>
+    <h2>Nhật ký quản trị gần đây</h2>
+    <div class="table-responsive console-log-table">
+      <table class="table align-middle">
+        <thead><tr><th>Người thao tác</th><th>Hoạt động</th><th>Thời gian</th></tr></thead>
+        <tbody>
+          {% for row in recent %}
+            <tr><td>{{ row.actor }}</td><td>{{ row.action }}</td><td>{{ row.occurred_at|date:"d/m/Y H:i" }}</td></tr>
+          {% empty %}
+            <tr><td colspan="3">Chưa có hoạt động.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="account-card console-panel console-dashboard-latest">
+  <p class="eyebrow green mb-2">Dữ liệu mới</p>
+  <h2>Công thức vừa được thêm</h2>
+  <div class="table-responsive">
+    <table>
+      <thead><tr><th>Tên món</th><th>Danh mục</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
+      <tbody>
+        {% for recipe in latest_recipes %}
+          <tr>
+            <td><strong>{{ recipe.title }}</strong></td>
+            <td>{{ recipe.category.name|default:'Chưa phân loại' }}</td>
+            <td>{% if recipe.published %}Đang hiển thị{% else %}Bản nháp{% endif %}</td>
+            <td>{{ recipe.created_at|date:"d/m/Y H:i" }}</td>
+            <td><a class="text-link-clean" href="{% url 'console_edit' 'cong-thuc' recipe.pk %}">Mở sửa</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Chưa có công thức.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small-note mt-2">Các thay đổi quản trị mới nhất tiếp tục được ghi trong nhật ký ở phía trên.</p>
+</div>
+{% endblock %}

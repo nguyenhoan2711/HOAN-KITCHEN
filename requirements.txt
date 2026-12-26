@@ -1,0 +1,12 @@
+Django==5.2.18
+python-dotenv>=1.0,<2
+Pillow>=10,<13
+pandas>=2.1,<3
+scikit-learn>=1.4,<2
+openai>=1.40,<3
+google-genai>=3.12,<4
+httpx2>=2,<3
+PyMySQL>=1.1,<2
+
+# Xac thuc MySQL 8 voi caching_sha2_password
+cryptography>=43,<51

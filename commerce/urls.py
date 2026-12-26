@@ -1,0 +1,26 @@
+from django.urls import path
+from . import views, payment_views
+urlpatterns=[
+    path('',views.shop,name='shop'),
+    path('san-pham/<int:pk>/',views.product_detail,name='shop_detail'),
+    path('gio-hang/',views.cart_view,name='shop_cart'),
+    path('gio-hang/them/<int:pk>/',views.cart_add,name='shop_cart_add'),
+    path('gio-hang/cap-nhat/<int:pk>/',views.cart_update,name='shop_cart_update'),
+    path('dat-hang/',views.checkout,name='shop_checkout'),
+    path('don-hang/',views.orders,name='shop_orders'),
+    path('don-hang/thanh-toan/<int:pk>/',payment_views.order_payment_page,name='shop_order_payment'),
+    path('don-hang/trang-thai/<int:pk>/',payment_views.order_payment_status,name='shop_order_payment_status'),
+    path('doi-tac/<int:pk>/',views.partner_redirect,name='shop_partner'),
+    path('banner/<int:pk>/',views.banner_redirect,name='shop_banner'),
+    path('premium/',views.premium,name='premium'),
+    path('premium/thanh-toan/<int:pk>/',payment_views.payment_page,name='premium_payment'),
+    path('premium/trang-thai/<int:pk>/',payment_views.payment_status,name='premium_payment_status'),
+    path('premium/webhook/',payment_views.signed_payment_callback,name='premium_webhook'),
+    path('premium/demo/<int:pk>/',payment_views.demo_payment,name='premium_demo_payment'),
+    path('premium/moi-gia-dinh/',payment_views.invite_family,name='premium_invite_family'),
+    path('premium/chap-nhan/<int:pk>/',payment_views.accept_family,name='premium_accept_family'),
+    path('premium/dang-ky/<int:pk>/',views.premium_register,name='premium_register'),
+    path('vong-quay/',views.wheel,name='wheel'),
+    path('vong-quay/phan-thuong/',views.wheel_prizes,name='wheel_prizes'),
+    path('vong-quay/quay/',views.wheel_spin,name='wheel_spin'),
+]

@@ -1,0 +1,1 @@
+{% if page.paginator.num_pages > 1 %}<nav class="hk-pagination" aria-label="Phân trang quản trị">{% for n in page.paginator.page_range %}<a href="?page={{ n }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if n == page.number %}active{% endif %}" {% if n == page.number %}aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>{% endif %}

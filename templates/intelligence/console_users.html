@@ -1,0 +1,17 @@
+{% extends "intelligence/console_base.html" %}
+{% block console_content %}
+<section class="account-card console-panel console-wide-panel">
+ <div class="d-flex justify-content-between flex-wrap gap-3 align-items-center mb-3"><div><h2>Tài khoản người dùng</h2><p>Quản lý tài khoản và vai trò theo quyền.</p></div><a class="btn-primary-dark" href="{% url 'console_user_add' %}">+ Thêm tài khoản</a></div>
+ <form method="get" class="d-flex gap-2 mb-3"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Tìm tài khoản, họ tên hoặc email" aria-label="Tìm tài khoản"><button class="btn-primary-dark">Tìm kiếm</button></form>
+ <p>Tổng cộng: <strong>{{ total_records }}</strong> tài khoản</p>
+ <div class="table-responsive console-data-table"><table class="table align-middle"><thead><tr><th>Tài khoản</th><th>Họ tên / Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+ {% for person in users %}<tr><td>{{ person.username }}</td><td>{{ person.get_full_name }}<br><small>{{ person.email }}</small></td><td>{% if person.is_superuser %}Quản trị viên{% elif person.is_staff %}Nhân viên{% else %}Thành viên{% endif %}</td><td>{% if person.is_active %}Hoạt động{% else %}Bị khóa{% endif %}</td><td><a href="{% url 'console_user_edit' person.pk %}">Sửa / phân quyền</a> {% if not person.is_superuser and person.pk != user.pk %}<form data-ajax-refresh=".console-main" method="post" action="{% url 'console_user_delete' person.pk %}" class="d-inline" onsubmit="return confirm('Vô hiệu hóa tài khoản này? Dữ liệu của họ được giữ lại.')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Xóa</button></form>{% endif %}</td></tr>
+ {% empty %}<tr><td colspan="5">Không tìm thấy tài khoản.</td></tr>{% endfor %}</tbody></table></div>
+ <nav class="console-pagination pagination-controls" aria-label="Phân trang tài khoản">
+ {% if page_obj.has_previous %}<a class="page-number" href="?q={{ q|urlencode }}&page={{ page_obj.previous_page_number }}">‹</a>{% endif %}
+ {% for page_num in page_range %}{% if page_num == page_obj.paginator.ELLIPSIS %}<span class="page-ellipsis">…</span>{% elif page_num == page_obj.number %}<span class="page-number active" aria-current="page">{{ page_num }}</span>{% else %}<a class="page-number" href="?q={{ q|urlencode }}&page={{ page_num }}">{{ page_num }}</a>{% endif %}{% endfor %}
+ {% if page_obj.has_next %}<a class="page-number" href="?q={{ q|urlencode }}&page={{ page_obj.next_page_number }}">›</a>{% endif %}
+ </nav>
+ <p class="small-note">Xóa là vô hiệu hóa tài khoản để tránh mất lịch sử yêu thích, đánh giá và thực đơn.</p>
+</section>
+{% endblock %}

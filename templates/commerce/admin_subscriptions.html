@@ -1,0 +1,7 @@
+{% extends 'intelligence/console_base.html' %}{% load commerce_extras %}{% block console_content %}<section class="console-panel hk-panel">
+<h2>Theo dõi thành viên Premium</h2><p>Thanh toán được hệ thống xác minh qua webhook đã ký. Quản trị viên không phải duyệt bằng tay. Giao dịch chưa xác minh không được ghi doanh thu.</p>
+<div class="table-responsive"><table class="table hk-commerce-table"><thead><tr><th>Khách hàng</th><th>Gói</th><th>Mức phí</th><th>Trạng thái</th><th>Mã giao dịch</th><th>Thao tác</th></tr></thead><tbody>{% for s in page %}<tr>
+<td>{{ s.user.username }}<small class="d-block">{{ s.user.email }}</small></td><td>{{ s.plan.name }}<small class="d-block">{{ s.created_at|date:'d/m/Y H:i' }}</small></td><td>{{ s.amount_snapshot|vnd }} ₫</td><td>{{ s.get_status_display }}{% if s.ends_at %}<small class="d-block">Hạn {{ s.ends_at|date:'d/m/Y' }}</small>{% endif %}</td>
+<td>{% if s.payment %}{{ s.payment.order_code }}<small class="d-block">{{ s.payment.get_status_display }}</small>{% else %}Dữ liệu yêu cầu cũ{% endif %}</td>
+<td>{% if s.status == 'pending' %}<form data-ajax-refresh=".console-main" method="post" action="{% url 'commerce_admin_subscription_status' s.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" name="action" value="reject">Hủy yêu cầu chưa trả</button></form>{% else %}Theo dõi{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6">Chưa có yêu cầu Premium.</td></tr>{% endfor %}</tbody></table></div>{% include 'commerce/admin_pages.html' %}</section>{% endblock %}

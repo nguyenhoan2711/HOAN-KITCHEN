@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% block content %}
+<section class="page-intro">
+  <div class="container">
+    <p class="eyebrow gold">TRỢ LÝ ẨM THỰC THÔNG MINH</p>
+    <h1>Bếp AI <em>gợi ý món.</em></h1>
+    <p>Tra cứu công thức, nguyên liệu, giá thị trường FoodAPI và thực đơn trực tiếp từ dữ liệu MySQL của HOAN KITCHEN.</p>
+  </div>
+</section>
+<section class="container section">
+  <div class="chatbox">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <button type="button" class="btn-outline-gold" data-chef-prompt="Tôi có thịt bò thì nấu món gì?">Có thịt bò nấu gì?</button>
+      <button type="button" class="btn-outline-gold" data-chef-prompt="Cách làm phở bò">Cách làm phở bò</button>
+      <button type="button" class="btn-outline-gold" data-chef-prompt="Gợi ý món dưới 20 phút">Món dưới 20 phút</button>
+      <button type="button" class="btn-outline-gold" data-chef-prompt="Giá cá basa bao nhiêu?">Giá cá basa</button>
+      <button type="button" class="btn-outline-gold" data-chef-prompt="Món chay dễ làm">Món chay dễ làm</button>
+      {% if user.is_authenticated %}
+      <button type="button" class="btn-outline-gold" data-chef-prompt="Thực đơn hôm nay của tôi">Thực đơn của tôi</button>
+      {% endif %}
+    </div>
+    <div id="chatMessages" aria-live="polite">
+      <div class="bubble bot">Bạn có nguyên liệu gì hoặc muốn tra cứu công thức, giá nguyên liệu nào? Tôi sẽ tìm trực tiếp trong cơ sở dữ liệu HOAN KITCHEN.</div>
+      {% for msg in history %}
+      <div class="bubble {% if msg.role == 'user' %}mine{% else %}bot{% endif %}">{{ msg.content }}</div>
+      {% endfor %}
+    </div>
+    <form id="chatForm" method="post" action="{% url 'ask' %}">
+      {% csrf_token %}
+      <div class="d-flex gap-2">
+        <input class="form-control" id="question" name="question" required maxlength="600" placeholder="Nhập nguyên liệu, tên món, thời gian, ngân sách hoặc giá cần hỏi...">
+        <button class="btn-primary-dark" type="submit">Gửi ↗</button>
+      </div>
+    </form>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+      <div id="chatSources"></div>
+      {% if user.is_authenticated %}
+      <button type="button" id="clearChatHistory" class="btn-outline-gold" data-clear-url="{% url 'chef_clear' %}">Xóa lịch sử trò chuyện</button>
+      {% endif %}
+    </div>
+  </div>
+  <p class="small text-muted mt-3">Câu trả lời được tra cứu từ dữ liệu công thức và giá thị trường trong MySQL, chỉ mang tính tham khảo; hãy kiểm tra lại thông tin dị ứng và an toàn thực phẩm trước khi nấu.</p>
+  <a href="{% url 'vision' %}" class="text-link">Thử tính năng nhận diện ảnh →</a>
+</section>
+{% endblock %}

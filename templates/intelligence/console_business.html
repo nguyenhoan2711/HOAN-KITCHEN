@@ -1,0 +1,43 @@
+{% extends 'intelligence/console_base.html' %}
+{% block console_content %}
+<section class="business-admin">
+  <div class="business-toolbar">
+    <div><h2>Hiệu quả sử dụng website</h2><p>Thống kê từ hoạt động đã ghi nhận, không phải số liệu ước lượng.</p></div>
+    <form method="get" action="{% url 'console_business_dashboard' %}"><label for="business-period">Kỳ báo cáo</label><select id="business-period" class="form-select" name="period" data-auto-submit="true"><option value="day" {% if period == 'day' %}selected{% endif %}>24 giờ</option><option value="week" {% if period == 'week' %}selected{% endif %}>7 ngày</option><option value="month" {% if period == 'month' %}selected{% endif %}>30 ngày</option><option value="quarter" {% if period == 'quarter' %}selected{% endif %}>90 ngày</option></select><noscript><button type="submit">Xem</button></noscript></form>
+  </div>
+  <div class="business-metrics">
+    <div class="business-card"><small>Người dùng mới</small><strong>{{ new_users }}</strong><span>Đăng ký trong {{ days }} ngày</span></div>
+    <div class="business-card"><small>Người dùng hoạt động</small><strong>{{ active_users }}</strong><span>Tài khoản có hoạt động được ghi nhận</span></div>
+    <div class="business-card"><small>Người quay lại</small><strong>{{ returning_users }}</strong><span>Có hoạt động cả kỳ trước và kỳ này</span></div>
+    <div class="business-card"><small>Tỷ lệ quay lại</small><strong>{% if retention_rate != None %}{{ retention_rate }}%{% else %}—{% endif %}</strong><span>Trong {{ previous_active }} người hoạt động kỳ trước</span></div>
+    <div class="business-card"><small>Lượt xem công thức</small><strong>{{ recipe_views }}</strong><span>{{ viewers }} tài khoản xem; khách chưa đăng nhập không phân biệt riêng</span></div>
+    <div class="business-card"><small>Lượt lưu yêu thích</small><strong>{{ saved_in_period }}</strong><span>Thêm món vào yêu thích trong kỳ</span></div>
+    <div class="business-card"><small>Thêm món vào thực đơn</small><strong>{{ plans_created }}</strong><span>{{ planners_in_period }} người; chỉ ghi nhận từ phiên bản này</span></div>
+    <div class="business-card"><small>Thêm vào danh sách đi chợ</small><strong>{{ shopping_generated }}</strong><span>{{ shoppers_in_period }} người; chỉ ghi nhận từ phiên bản này</span></div>
+  </div>
+  <div class="business-twins">
+    <section class="business-panel"><h3>Chuyển đổi sang sử dụng</h3>
+      <div class="business-conversion"><span>Người hoạt động tạo thực đơn</span><strong>{% if planner_conversion != None %}{{ planner_conversion }}%{% else %}—{% endif %}</strong></div>
+      <div class="business-bar"><span style="width:{% if planner_conversion != None %}{{ planner_conversion|stringformat:'.1f' }}{% else %}0{% endif %}%"></span></div>
+      <div class="business-conversion"><span>Người hoạt động tạo danh sách đi chợ</span><strong>{% if shopping_conversion != None %}{{ shopping_conversion }}%{% else %}—{% endif %}</strong></div>
+      <div class="business-bar"><span style="width:{% if shopping_conversion != None %}{{ shopping_conversion|stringformat:'.1f' }}{% else %}0{% endif %}%"></span></div>
+      <p class="business-footnote">Tỷ lệ = số tài khoản có thao tác / số tài khoản hoạt động cùng kỳ. Dữ liệu sự kiện bắt đầu được ghi từ lần nâng cấp này.</p>
+    </section>
+    <section class="business-panel"><h3>Dữ liệu sử dụng hiện có</h3>
+      <div class="business-line"><span>Món trong thực đơn đang lưu</span><strong>{{ plan_total }}</strong></div>
+      <div class="business-line"><span>Người có danh sách đi chợ</span><strong>{{ shopping_users_total }}</strong></div>
+      <div class="business-line"><span>Nguyên liệu trong danh sách</span><strong>{{ shopping_item_total }}</strong></div>
+      <div class="business-line"><span>Người đánh dấu đã mua</span><strong>{{ purchased_check_users }}</strong></div>
+      <div class="business-line"><span>Đơn hàng / doanh thu</span><strong>Chưa theo dõi</strong></div>
+      <p class="business-footnote">“Đã mua” là thao tác đánh dấu của người dùng, không phải đơn hàng hoặc thanh toán thực tế.</p>
+    </section>
+  </div>
+  <section class="business-panel"><h3>Công thức được xem nhiều nhất trong {{ days }} ngày</h3>
+    <div class="table-responsive"><table class="market-table"><thead><tr><th>Món ăn</th><th>Lượt xem</th></tr></thead><tbody>
+      {% for entry in top_views %}<tr><td>{{ entry.recipe__title }}</td><td><strong>{{ entry.total }}</strong></td></tr>
+      {% empty %}<tr><td colspan="2">Chưa có lượt xem công thức trong kỳ.</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="business-footnote">Lượt xem là sự kiện trang công thức được mở, không phải số người truy cập duy nhất. Tỷ lệ quay lại chỉ tính tài khoản đăng nhập có hoạt động được ghi nhận.</p>
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}
+<section class="page-intro"><div class="container"><p class="eyebrow gold">HOAN KITCHEN</p><h1>Cài đặt <em>tài khoản</em></h1><p>Giao diện, ảnh bìa, ngôn ngữ và thông báo.</p></div></section>
+<section class="container section"><div class="hk-panel" id="hkThemePreference" data-value="{{ profile_obj.theme }}" style="max-width:760px;margin:auto"><h2>Tùy chỉnh trải nghiệm</h2>
+{% if profile_obj.cover %}<img class="hk-cover-preview" src="{{ profile_obj.cover.url }}" alt="Ảnh bìa hiện tại">{% endif %}
+<form method="post" enctype="multipart/form-data" data-ajax-refresh="main" class="hk-mail-form">{% csrf_token %}{% for field in settings_form %}
+<div><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="text-warning">{{ error }}</p>{% endfor %}</div>{% endfor %}
+<p class="small-note">Chọn English sẽ đổi một số nhãn điều hướng; nội dung công thức vẫn giữ tiếng Việt.</p><button class="btn-primary-dark" type="submit">Lưu cài đặt</button></form>
+<div class="d-flex flex-wrap gap-3 mt-4"><a href="{% url 'profile' %}">← Hồ sơ</a><a href="{% url 'password_change' %}">Đổi mật khẩu</a><a href="{% url 'hk_messages' %}">Tin nhắn</a><a href="{% url 'hk_notifications' %}">Thông báo</a></div>
+</div></section>{% endblock %}

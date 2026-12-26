@@ -1,0 +1,175 @@
+{% extends 'intelligence/console_base.html' %}
+
+{% block console_content %}
+<section class="console-panel hk-panel">
+
+    <div class="d-flex justify-content-between flex-wrap gap-3 align-items-center">
+        <h2>{{ section_title }}</h2>
+        <a class="btn-primary-dark" href="{% url 'commerce_admin_add' section %}">
+            + Thêm mới
+        </a>
+    </div>
+
+    <form method="get"
+          action="{% url 'commerce_admin_list' section %}"
+          class="d-flex gap-2 my-3 flex-wrap">
+
+        <input class="form-control"
+               type="search"
+               name="q"
+               placeholder="Tìm theo tên"
+               value="{{ q }}"
+               style="max-width:320px">
+
+        {% if section == 'san-pham' %}
+        <select class="form-select" name="category" style="max-width:220px">
+
+            <option value="">Tất cả danh mục</option>
+
+            <option value="ingredient" {% if category == 'ingredient' %}selected{% endif %}>
+                Nguyên liệu
+            </option>
+
+            <option value="food" {% if category == 'food' %}selected{% endif %}>
+                Thực phẩm
+            </option>
+
+            <option value="appliance" {% if category == 'appliance' %}selected{% endif %}>
+                Đồ gia dụng
+            </option>
+
+        </select>
+        {% endif %}
+
+        <button class="btn-primary-dark">Lọc</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table hk-commerce-table" style="vertical-align:middle;">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+
+                    {% if section == 'san-pham' %}
+                    <th style="width:120px;">Ảnh sản phẩm</th>
+                    {% endif %}
+
+                    <th>Thông tin</th>
+                    <th>Mã</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in page %}
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    {% if section == 'san-pham' %}
+                    <td>
+                        {% if item.photo %}
+
+                            <a href="{{ item.photo.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                <img src="{{ item.photo.url }}"
+                                     alt="{{ item.name }}"
+                                     loading="lazy"
+                                     style="width:80px;
+                                            height:80px;
+                                            object-fit:cover;
+                                            border-radius:8px;
+                                            border:1px solid #64748b;">
+                            </a>
+
+                        {% else %}
+
+                            <div style="width:80px;
+                                        height:80px;
+                                        border:1px dashed #64748b;
+                                        border-radius:8px;
+                                        display:flex;
+                                        align-items:center;
+                                        justify-content:center;
+                                        text-align:center;
+                                        font-size:12px;">
+                                Chưa có ảnh
+                            </div>
+
+                        {% endif %}
+                    </td>
+                    {% endif %}
+
+                    <td>
+                        <strong>{{ item }}</strong>
+
+                        {% if section == 'san-pham' %}
+                        <br>
+                        <small>
+                            {{ item.get_category_display }}
+                            · {{ item.price }} đ / {{ item.unit }}
+                            · Tồn: {{ item.quantity_available }}
+                        </small>
+
+                        {% elif section == 'phan-thuong' %}
+                        <br>
+                        <small>
+                            Đã phát: {{ item.awarded_count }}
+
+                            {% if item.max_awards %}
+                                / {{ item.max_awards }}
+                            {% else %}
+                                · Không giới hạn
+                            {% endif %}
+
+                            · {% if item.active %}
+                                Đang mở
+                            {% else %}
+                                Đang ẩn
+                            {% endif %}
+                        </small>
+                        {% endif %}
+                    </td>
+
+                    <td>#{{ item.pk }}</td>
+
+                    <td>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <a href="{% url 'commerce_admin_edit' section item.pk %}"
+                               class="text-link-clean">
+                                Sửa / xem
+                            </a>
+                            {% if section == 'phan-thuong' %}
+                            <form method="post"
+                                  action="{% url 'commerce_admin_delete_prize' item.pk %}"
+                                  onsubmit="return confirm('Bạn muốn xóa hoặc ẩn phần thưởng này khỏi vòng quay?');">
+                                {% csrf_token %}
+                                <button type="submit" class="hk-delete-prize-button">Xóa</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="{% if section == 'san-pham' %}5{% else %}4{% endif %}">
+                        Chưa có dữ liệu.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    {% include 'commerce/admin_pages.html' %}
+
+</section>
+{% endblock %}

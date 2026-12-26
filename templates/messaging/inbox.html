@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Thông báo · HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="page-intro"><div class="container"><p class="eyebrow gold">HOAN KITCHEN · CẬP NHẬT</p><h1>Thông báo <em>của bạn</em></h1><p>Sự kiện, phần thưởng, cập nhật đơn hàng và thông tin từ HOAN KITCHEN.</p></div></section>
+<section class="container section hk-mail-layout">
+    <div class="hk-panel">
+        <nav class="hk-mail-tabs" aria-label="Hộp thư">
+            <a href="{% url 'hk_messages' %}">Tin nhắn</a>
+            <a class="active" href="{% url 'hk_notifications' %}">Thông báo</a>
+        </nav>
+        <h2>Thông báo mới nhất</h2>
+        <div class="hk-mail-list">
+            {% for notice in notices %}
+            <article class="hk-notification {% if not notice.read_at %}unread{% endif %}">
+                <div class="hk-notice-heading">
+                    <span class="hk-notice-kind">{{ notice.get_kind_display }}</span>
+                    {% if not notice.read_at %}<span class="hk-unread-dot" aria-label="Chưa đọc">●</span>{% endif %}
+                </div>
+                <h3>{{ notice.title }}</h3>
+                <p>{{ notice.body }}</p>
+                <small>{{ notice.created_at|date:'d/m/Y H:i' }}{% if notice.email_status == 'sent' %} · Đã gửi email{% elif notice.email_status == 'failed' %} · Không gửi được email (thông báo vẫn lưu trên web){% elif notice.email_status == 'console' %} · Email chỉ hiển thị trong Terminal{% endif %}</small>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if notice.url %}<a href="{{ notice.url }}">Xem chi tiết</a>{% endif %}
+                    {% if not notice.read_at %}
+                    <form method="post" action="{% url 'hk_read_notification' notice.pk %}" data-ajax-refresh="main">{% csrf_token %}<button type="submit" class="hk-text-button">Đánh dấu đã đọc</button></form>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}<p>Chưa có thông báo. Khi có sự kiện hoặc phần thưởng mới, thông tin sẽ xuất hiện tại đây.</p>{% endfor %}
+        </div>
+    </div>
+    {% if user.is_staff %}
+    <div class="hk-panel mt-4">
+        <h2>Gửi thông báo sự kiện</h2>
+        <p class="small-note">Nhập tên tài khoản để gửi riêng; để trống để gửi thông báo sự kiện trên website cho tất cả khách hàng.</p>
+        <form method="post" class="hk-mail-form" action="{% url 'hk_admin_announcement' %}" data-ajax-refresh="main">
+            {% csrf_token %}
+            <input class="form-control" name="username" placeholder="Tên tài khoản (để trống gửi tất cả khách hàng)">
+            <input class="form-control" name="title" placeholder="Tiêu đề thông báo" required>
+            <textarea class="form-control" name="body" maxlength="2000" placeholder="Nội dung thông báo" rows="3" required></textarea>
+            <button class="btn-primary-dark">Gửi thông báo</button>
+        </form>
+    </div>
+    <div class="hk-panel mt-4">
+        <h2>Trạng thái email Premium</h2>
+        <p class="small-note">Theo dõi email xác nhận và nhắc gia hạn; trường hợp lỗi không bị báo là đã gửi.</p>
+        <div class="table-responsive"><table class="table hk-commerce-table"><thead><tr><th>Tài khoản</th><th>Thông báo</th><th>Thời gian</th><th>Email</th></tr></thead><tbody>
+        {% for record in email_history %}<tr><td>{{ record.recipient.username }}</td><td>{{ record.title }}</td><td>{{ record.created_at|date:'d/m/Y H:i' }}</td><td>{{ record.get_email_status_display }}</td></tr>{% empty %}<tr><td colspan="4">Chưa có thông báo Premium.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

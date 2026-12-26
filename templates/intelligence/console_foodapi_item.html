@@ -1,0 +1,29 @@
+{% extends 'intelligence/console_base.html' %}
+{% block console_content %}
+<section class="market-admin">
+  <a class="market-back" href="{% url 'console_prices' %}">← Danh sách giá nguyên liệu</a>
+  <div class="market-panel">
+    <div class="market-heading"><div><h2>{{ price.ingredient.name }}</h2><p>{{ price.item_name|default:'Chưa xác định sản phẩm' }}</p></div><span class="market-status {% if price.status == 'ok' %}is-ready{% endif %}">{{ price.get_status_display }}</span></div>
+    <div class="market-detail-grid">
+      <div><small>Đơn giá tham khảo</small><strong>{% if price.unit_price != None %}{{ price.unit_price|floatformat:2 }} ₫/{{ price.base_unit }}{% else %}Chưa có{% endif %}</strong></div>
+      <div><small>Tháng quan sát</small><strong>{{ price.observed_month|default:'—' }}</strong></div>
+      <div><small>Số mẫu</small><strong>{{ price.sample_count }}</strong></div>
+      <div><small>Lần kiểm tra</small><strong>{{ price.checked_at|date:'d/m/Y H:i'|default:'—' }}</strong></div>
+    </div>
+    {% if price.details %}<p class="market-detail-note">{{ price.details }}</p>{% endif %}
+    <h3>Chi tiết sản phẩm tại FoodAPI</h3>
+    {% if product %}
+    <div class="market-detail-grid">
+      <div><small>Tên tại nguồn</small><strong>{{ product.name|default:'—' }}</strong></div>
+      <div><small>Hãng</small><strong>{{ product.brand.name|default:'Không ghi nhận' }}</strong></div>
+      <div><small>Khối lượng/định lượng gói</small><strong>{{ product.size|default:'—' }} {{ product.size_unit }}</strong></div>
+      <div><small>Quy cách</small><strong>{{ product.pack|default:'—' }}</strong></div>
+      <div><small>Đơn vị bán</small><strong>{{ product.priced_per|default:'—' }}</strong></div>
+      <div><small>Mã sản phẩm FoodAPI</small><strong>{{ product.id|default:price.source_item_id }}</strong></div>
+    </div>
+    {% elif source_error %}<p class="market-detail-note">{{ source_error }}</p>{% endif %}
+    <p class="market-source-link"><a href="https://foodapi.net/documentation/foods/item" target="_blank" rel="noopener noreferrer">Xem tài liệu chi tiết sản phẩm của FoodAPI ↗</a></p>
+    <p class="market-footnote">Dữ liệu chi tiết được tra cứu từ FoodAPI trên máy chủ HOAN KITCHEN, khóa API không gửi tới trình duyệt. Dữ liệu đã lưu vẫn còn nếu API tạm thời không phản hồi.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+<div id="reviewArea" aria-live="polite"><h3 class="mt-5" id="danh-gia">Đánh giá & bình luận</h3>
+{% for review in reviews %}<div class="review"><b>{{review.user.username}} — {{review.rating}}/5 ★</b>{% if not review.approved %}<small class="pending-note"> (Chờ duyệt — chỉ bạn nhìn thấy)</small>{% endif %}<p>{{review.comment}}</p></div>{% empty %}<p>Chưa có bình luận được duyệt.</p>{% endfor %}
+{% if user.is_authenticated %}<form data-ajax-component="review" method="post" action="{% url 'review_submit' recipe.pk %}" class="review-form">{% csrf_token %}{{form.as_p}}<button class="btn-primary-dark">Gửi đánh giá</button></form>{% else %}<p><a href="{% url 'login' %}">Đăng nhập</a> để viết đánh giá.</p>{% endif %}</div>

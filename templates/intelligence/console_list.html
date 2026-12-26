@@ -1,0 +1,51 @@
+{% extends "intelligence/console_base.html" %}
+{% load intelligence_tags %}
+{% block console_content %}
+<div class="account-card console-panel console-wide-panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <p class="eyebrow green mb-2">Quản lý dữ liệu</p>
+      <h2>{{ label }}</h2>
+      <p class="mb-0">Hiển thị tất cả bản ghi theo từng trang, 20 bản ghi mỗi trang.</p>
+    </div>
+    {% if can_add %}<a class="btn-primary-dark" href="{% url 'console_add' section %}">+ Thêm mới</a>{% endif %}
+  </div>
+  <form method="get" class="d-flex gap-2 flex-wrap mb-3"><input type="search" name="q" value="{{q}}" class="form-control" style="max-width:360px" placeholder="Tìm tên món, tài khoản hoặc nội dung" aria-label="Tìm bản ghi">{% if section == 'cong-thuc' %}<select name="status" class="form-select" style="max-width:190px" aria-label="Trạng thái công thức"><option value="all" {% if status == 'all' %}selected{% endif %}>Tất cả công thức</option><option value="published" {% if status == 'published' %}selected{% endif %}>Đang hiển thị</option><option value="draft" {% if status == 'draft' %}selected{% endif %}>Đã ẩn / bản nháp</option></select>{% endif %}<button class="btn-primary-dark">Lọc</button>{% if q or status == 'all' or status == 'draft' %}<a href="?" class="btn btn-outline-secondary">Đặt lại</a>{% endif %}</form>
+  <div class="console-record-summary"><div><strong>{{ total_records }}</strong><span>Tổng bản ghi</span></div><div><strong>{% if latest_date %}{% if section == 'thuc-don' %}{{ latest_date|date:'d/m/Y' }}{% else %}{{ latest_date|date:'d/m/Y H:i' }}{% endif %}{% else %}Chưa có dữ liệu thời gian{% endif %}</strong><span>{% if section == 'thuc-don' %}Ngày bữa ăn gần nhất trong trang{% else %}Thời điểm mới nhất trong trang (nếu được lưu){% endif %}</span></div></div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>{% if section == 'cong-thuc' %}STT{% else %}ID{% endif %}</th>{% if section == 'cong-thuc' %}<th>Ảnh</th><th>Tên món / mô tả</th><th>Danh mục</th><th>Trạng thái</th>{% else %}<th>Thông tin</th>{% endif %}<th>{% if section == "thuc-don" %}Ngày bữa ăn{% elif section == "binh-luan" %}Ngày đánh giá{% elif section == "cong-thuc" %}Ngày đăng{% else %}Thời điểm{% endif %}</th><th>Thao tác</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{% if section == 'cong-thuc' %}<strong>{{ row.stt }}</strong>{% else %}{{ row.object.pk }}{% endif %}</td>
+          {% if section == 'cong-thuc' %}
+          <td>{% if row.image_url %}<img class="console-recipe-thumb" src="{{ row.image_url }}" alt="{{ row.object.title }}" loading="lazy">{% else %}<span class="console-no-thumb">Chưa có ảnh</span>{% endif %}</td>
+          <td class="console-recipe-info"><strong>{{ row.object.title }}</strong><small>{{ row.object.summary|truncatechars:120 }}</small></td>
+          <td>{{ row.category_name|default:'Chưa phân loại' }}</td>
+          <td>{% if row.published %}<span class="status-pill active">Đang hiển thị</span>{% else %}<span class="status-pill">Bản nháp</span>{% endif %}</td>
+          {% else %}<td>{{ row.object }}</td>{% endif %}
+          <td>{% if row.date %}{% if section == "thuc-don" %}{{ row.date|date:"d/m/Y" }}{% else %}{{ row.date|date:"d/m/Y H:i" }}{% endif %}{% else %}<span class="text-muted">Chưa lưu thời điểm</span>{% endif %}</td>
+          <td class="table-actions">
+            {% if can_change %}<a class="text-link-clean" href="{% url 'console_edit' section row.object.pk %}">Sửa</a>{% endif %}
+            {% if can_delete %}<form data-ajax-refresh=".console-main" method="post" action="{% url 'console_delete' section row.object.pk %}" class="d-inline ms-3" onsubmit="return confirm('Xác nhận xóa bản ghi này?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Xóa</button></form>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">Chưa có dữ liệu.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <nav class="console-pagination pagination-controls" aria-label="Phân trang">
+    {% if page_obj.has_previous %}<a class="page-number" href="?q={{q|urlencode}}&status={{status}}&page={{ page_obj.previous_page_number }}" aria-label="Trang trước">‹</a>{% else %}<span class="page-number disabled">‹</span>{% endif %}
+    {% for page_num in page_range %}
+      {% if page_num == page_obj.paginator.ELLIPSIS %}<span class="page-ellipsis">…</span>
+      {% elif page_num == page_obj.number %}<span class="page-number active" aria-current="page">{{page_num}}</span>
+      {% else %}<a class="page-number" href="?q={{q|urlencode}}&status={{status}}&page={{page_num}}">{{page_num}}</a>{% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}<a class="page-number" href="?q={{q|urlencode}}&status={{status}}&page={{ page_obj.next_page_number }}" aria-label="Trang sau">›</a>{% else %}<span class="page-number disabled">›</span>{% endif %}
+  </nav>
+  {% if section == 'cong-thuc' %}<p class="small-note mt-3">Chọn Sửa để thay đổi công thức, nguyên liệu và các bước thực hiện.</p>{% endif %}
+</div>
+{% endblock %}

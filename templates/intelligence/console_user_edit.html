@@ -1,0 +1,7 @@
+{% extends "intelligence/console_base.html" %}
+{% block console_content %}
+<section class="account-card console-panel console-form-panel"><h2>{% if is_new %}Thêm tài khoản{% else %}Sửa tài khoản: {{ person.username }}{% endif %}</h2><p>Nhập thông tin, chọn vai trò và phân quyền trước khi lưu.</p>
+<form method="post" data-ajax-refresh=".console-main">{% csrf_token %}
+{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}</div>{% endfor %}
+<button class="btn-primary-dark">Lưu tài khoản</button> <a class="btn btn-outline-secondary ms-2" href="{% url 'console_users' %}">Hủy</a></form></section>
+{% endblock %}

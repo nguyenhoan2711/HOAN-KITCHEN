@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block title %}Giá thị trường thực phẩm | HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="container section">
+ <div class="page-intro">
+  <p class="eyebrow green">GIÁ NGUYÊN LIỆU TỰ ĐỘNG</p>
+  <h1>Giá thị trường <em>Việt Nam</em></h1>
+  <p>Nguồn: FoodAPI.net — giá quan sát theo <strong>tháng</strong> ở Việt Nam. Giá mang tính tham khảo. Chỉ các sản phẩm thực sự khớp tên nguyên liệu và có quy cách g/ml/quả mới được tính.</p>
+  <p><strong>{{ priced }}/{{ total }}</strong> nguyên liệu có giá nguồn hợp lệ. {% if latest %}Lần đồng bộ: {{ latest.started_at|date:'d/m/Y H:i' }} · {{latest.matched}} hợp lệ · {{latest.skipped}} không ghép · {{latest.errors}} lỗi.{% else %}Chưa đồng bộ lần nào.{% endif %}</p>
+ </div>
+ <div class="table-responsive">
+  <table class="table table-striped align-middle">
+   <thead><tr><th>Nguyên liệu</th><th>Mẫu sản phẩm tiêu biểu</th><th>Giá tham khảo</th><th>Tháng giá</th><th>Số mẫu</th><th>Trạng thái</th></tr></thead>
+   <tbody>{% for p in prices %}<tr>
+    <td>{{p.ingredient.name}}</td><td>{{p.item_name|default:'—'}}</td>
+    <td>{% if p.status == 'ok' and p.unit_price is not None %}{{p.unit_price|floatformat:2}} ₫/{{p.base_unit}}{% else %}—{% endif %}</td>
+    <td>{{p.observed_month|default:'—'}}</td><td>{{p.sample_count}}</td>
+    <td>{{p.get_status_display}}{% if p.details %}<small class="d-block text-muted">{{p.details}}</small>{% endif %}</td>
+   </tr>{% empty %}<tr><td colspan="6">Chưa có giá. Chạy: python manage.py sync_foodapi_prices --limit 5</td></tr>{% endfor %}</tbody>
+  </table>
+ </div>
+ <p class="media-disclaimer">Giá tham khảo cho đồ án, không thay thế báo giá tại cửa hàng. Giá nguyên liệu không khớp, thiếu đơn vị, hoặc quá 3 tháng không được dùng vào tổng chi phí.</p>
+</section>
+{% endblock %}

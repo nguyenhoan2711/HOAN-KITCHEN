@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% load commerce_extras %}
+{% block title %}Đơn hàng của tôi · HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="page-intro"><div class="container"><h1>Đơn hàng <em>của tôi</em></h1><p>Theo dõi trạng thái xử lý và thanh toán.</p></div></section>
+<section class="container section hk-commerce">
+{% for order in page %}
+<article class="hk-panel mb-3">
+<div class="d-flex justify-content-between flex-wrap gap-2"><h3>Đơn hàng #{{ order.pk }}</h3><span class="status-pill">{{ order.get_status_display }}</span></div>
+<p><strong>{{ order.total_amount|vnd }} đ</strong> · {{ order.created_at|date:'d/m/Y H:i' }}</p>
+<p>{% for line in order.lines.all %}{{ line.name_snapshot }} × {{ line.quantity }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>
+{% if order.status == 'pending' %}
+<p class="small-note">Đang chờ thanh toán.</p>
+{% if order.payment %}<a class="btn-primary-dark" href="{% url 'shop_order_payment' order.payment.pk %}">{% if order.payment.status == 'paid' %}Xem xác nhận thanh toán{% else %}Thanh toán / xem mã QR{% endif %}</a>{% endif %}
+{% elif order.status == 'paid' %}<p class="small-note">Đã xác minh thanh toán · Cửa hàng đang xử lý đơn.</p>
+{% elif order.status == 'fulfilled' %}<p class="small-note">Đơn hàng đã hoàn thành.</p>{% elif order.status == 'cancelled' %}<p class="small-note">Đơn hàng đã hủy.</p>{% endif %}
+</article>
+{% empty %}<p>Bạn chưa có đơn hàng.</p>{% endfor %}
+</section>{% endblock %}

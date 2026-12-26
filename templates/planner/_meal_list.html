@@ -1,0 +1,7 @@
+<div id="mealList" aria-live="polite">
+{% for p in plans %}
+<div class="plan-row"><div><b>{{p.date|date:'d/m/Y'}} — {{p.get_meal_display}}</b><p><a href="{{p.recipe.get_absolute_url}}">{{p.recipe.title}}</a> · {{p.servings}} phần</p></div>
+<form data-ajax-component="planner" method="post" action="{% url 'add_shopping' %}">{% csrf_token %}<input type="hidden" name="plan" value="{{p.pk}}"><button class="btn-outline-gold">+ Mua sắm</button></form>
+<form data-ajax-component="planner" method="post" action="{% url 'delete_plan' p.pk %}">{% csrf_token %}<button class="btn-outline-gold" aria-label="Xóa món">Xóa</button></form></div>
+{% empty %}<p>Chưa có bữa ăn trong kế hoạch.</p>{% endfor %}
+</div>

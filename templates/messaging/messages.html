@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Tin nhắn · HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="page-intro"><div class="container"><p class="eyebrow gold">HOAN KITCHEN · HỖ TRỢ</p><h1>Tin nhắn <em>với cửa hàng</em></h1><p>Trao đổi trực tiếp với nhân viên HOAN KITCHEN về đơn hàng, sản phẩm và hỗ trợ.</p></div></section>
+<section class="container section hk-mail-layout">
+    <div class="hk-panel">
+        <nav class="hk-mail-tabs" aria-label="Hộp thư">
+            <a class="active" href="{% url 'hk_messages' %}">Tin nhắn</a>
+            <a href="{% url 'hk_notifications' %}">Thông báo</a>
+        </nav>
+        <h2>Cuộc trò chuyện</h2>
+        <form method="post" action="{% url 'hk_new_conversation' %}" class="hk-mail-form" data-ajax-refresh="main">
+            {% csrf_token %}
+            <input name="subject" class="form-control" maxlength="160" placeholder="Bạn cần cửa hàng hỗ trợ việc gì?" aria-label="Chủ đề" required>
+            {% if user.is_staff %}<input name="username" class="form-control" placeholder="Tên tài khoản khách hàng (để chủ động nhắn)" aria-label="Tài khoản khách hàng">{% endif %}
+            <button class="btn-primary-dark" type="submit">+ Tạo tin nhắn mới</button>
+        </form>
+        <div class="hk-mail-list">
+            {% for thread in conversations %}
+            <a class="hk-mail-link" href="{% url 'hk_conversation' thread.pk %}">
+                <strong>{{ thread.subject }}</strong>
+                <small>{% if user.is_staff %}{{ thread.customer.username }} · {% endif %}{{ thread.updated_at|date:'d/m/Y H:i' }}</small>
+            </a>
+            {% empty %}<p>Chưa có cuộc trò chuyện. Bạn có thể tạo tin nhắn mới để liên hệ cửa hàng.</p>{% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

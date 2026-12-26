@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load commerce_extras %}
+
+{% block title %}Cửa hàng · HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="page-intro commerce-intro"><div class="container"><p class="eyebrow gold">HOAN KITCHEN · CỬA HÀNG</p><h1>Đi chợ <em>thông minh</em></h1><p>Nguyên liệu, thực phẩm, đồ gia dụng từ các nhà cung cấp được quản lý trong hệ thống.</p>
+<div class="commerce-actions hk-shop-actions">
+<a class="btn-primary-dark" href="{% url 'shop_cart' %}">Giỏ hàng</a><a class="btn-outline-secondary btn" href="{% url 'shop_orders' %}">Đơn hàng của tôi</a></div>
+<p class="hk-category-heading">Danh mục cửa hàng</p><nav class="hk-category-tabs" aria-label="Danh mục sản phẩm">
+<a class="{% if not category %}active{% endif %}" href="{% url 'shop' %}">Tất cả <span>{{ all_product_count }}</span></a>
+<a class="{% if category == 'ingredient' %}active{% endif %}" href="{% url 'shop' %}?category=ingredient">Nguyên liệu <span>{{ category_counts.ingredient }}</span></a>
+<a class="{% if category == 'food' %}active{% endif %}" href="{% url 'shop' %}?category=food">Thực phẩm <span>{{ category_counts.food }}</span></a>
+<a class="{% if category == 'appliance' %}active{% endif %}" href="{% url 'shop' %}?category=appliance">Đồ gia dụng <span>{{ category_counts.appliance }}</span></a>
+</nav></div></section>
+<section class="container section hk-commerce">
+{% if banner and not premium %}<div class="hk-banner">
+<div><span class="eyebrow gold">{% if banner.kind == 'ad' %}Nội dung tài trợ{% elif banner.kind == 'partner' %}Hợp tác doanh nghiệp{% else %}Thông báo{% endif %}</span><h2>{{ banner.title }}</h2><p>{{ banner.subtitle }}</p></div>
+{% if banner.image %}<img src="{{ banner.image.url }}" alt="{{ banner.title }}" loading="lazy">{% endif %}
+{% if banner.link %}<form method="post" data-no-partial="true" target="_blank" action="{% url 'shop_banner' banner.pk %}">{% csrf_token %}<button class="btn-primary-dark">Xem thông tin đối tác</button></form>{% endif %}</div>{% endif %}
+<form method="get" action="{% url 'shop' %}" class="hk-commerce-filter" data-hk-search>
+<label for="shop-q">Tìm sản phẩm</label><input id="shop-q" class="form-control" name="q" placeholder="Thịt, cá, nồi cơm..." value="{{ q }}">
+<label for="shop-category">Nhóm</label><select id="shop-category" class="form-select" name="category"><option value="">Tất cả</option><option value="ingredient" {% if category == 'ingredient' %}selected{% endif %}>Nguyên liệu</option><option value="food" {% if category == 'food' %}selected{% endif %}>Thực phẩm</option><option value="appliance" {% if category == 'appliance' %}selected{% endif %}>Đồ gia dụng</option></select>
+<label for="shop-sort">Sắp xếp</label><select id="shop-sort" name="sort" class="form-select"><option value="new">Mới nhất</option><option value="price" {% if sort == 'price' %}selected{% endif %}>Giá tăng dần</option></select>
+<button class="btn-primary-dark">Lọc</button></form>
+<div class="hk-product-grid">
+{% for p in page %}<article class="hk-product-card"><a href="{% url 'shop_detail' p.pk %}"><div class="hk-product-photo">{% if p.photo %}<img src="{{ p.photo.url }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>HOAN KITCHEN</span>{% endif %}</div><small>{{ p.get_category_display }} · {{ p.supplier.name }}</small><h3>{{ p.name }}</h3></a><p class="hk-money">{{ p.price|vnd }} đ / {{ p.unit }}</p><p class="small-note">{% if p.quantity_available %}Còn {{ p.quantity_available }} sản phẩm{% else %}Tạm hết hàng{% endif %}</p><form data-ajax-refresh="main" method="post" action="{% url 'shop_cart_add' p.pk %}">{% csrf_token %}<input type="hidden" name="quantity" value="1"><button class="btn-primary-dark" {% if not p.quantity_available %}disabled{% endif %}>Thêm vào giỏ</button></form></article>
+{% empty %}<p>Chưa có sản phẩm trong danh mục này.</p>{% endfor %}
+</div>
+{% if page.paginator.num_pages > 1 %}<nav class="hk-pagination" aria-label="Phân trang sản phẩm">{% for n in page.paginator.page_range %}<a href="?q={{ q|urlencode }}&category={{ category|urlencode }}&sort={{ sort }}&page={{ n }}" {% if n == page.number %}aria-current="page" class="active"{% endif %}>{{ n }}</a>{% endfor %}</nav>{% endif %}
+<p class="small-note">Đơn hàng chỉ được xác nhận sau khi thanh toán được hệ thống xác minh.</p>
+</section>
+{% endblock %}

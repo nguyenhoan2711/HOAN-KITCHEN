@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<meta name="description" content="HOAN KITCHEN — Bếp nhà mình, ngon theo cách riêng. Khám phá món Việt thân thuộc, lên thực đơn và nấu ăn cùng trợ lý AI.">
+<title>{% block title %}HOAN KITCHEN — Bếp nhà mình, ngon theo cách riêng{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=13.1-vision-results-3">
+</head><body data-theme="{{ hk_profile.theme|default:'light' }}">
+<nav class="navbar navbar-expand-lg fixed-top savora-nav" id="nav"><div class="container nav-shell">
+<a class="navbar-brand brand hk-brand" href="{% url 'home' %}" aria-label="HOAN KITCHEN — Về trang chủ"><span class="hk-mark" aria-hidden="true">H<span class="hk-leaf">◢</span></span><span class="hk-brand-words"><strong>HOAN KITCHEN</strong><small>BẾP NHÀ MÌNH · NGON THEO CÁCH RIÊNG</small></span></a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Mở điều hướng"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 hk-nav-list">
+<li class="nav-item"><a class="nav-link" href="{% url 'home' %}">{% if hk_profile.language == 'en' %}Home{% else %}Trang chủ{% endif %}</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'recipe_list' %}">{% if hk_profile.language == 'en' %}Recipes{% else %}Công thức{% endif %}</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'recipe_vision' %}">Nhận diện hình ảnh AI</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'chef' %}">Bếp AI ✦</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'shop' %}">{% if hk_profile.language == 'en' %}Shop{% else %}Cửa hàng{% endif %}</a></li>
+<li class="nav-item"><a class="nav-link hk-premium-nav {% if hk_premium %}active-premium{% endif %}" href="{% url 'premium' %}"><span class="hk-crown">♛</span> Premium</a></li>
+<li class="nav-item"><details class="hk-nav-details"><summary>{% if hk_profile.language == 'en' %}More{% else %}Khác{% endif %} <span aria-hidden="true">⌄</span></summary><div class="hk-nav-flyout"><a href="{% url 'trends' %}">Khám phá</a><a href="{% url 'planner' %}">Thực đơn</a><a href="{% url 'wheel' %}">Vòng quay</a></div></details></li>
+{% if user.is_authenticated %}
+{% if user.is_staff %}<li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Điều hành</a></li>{% endif %}
+<li class="nav-item"><details class="hk-nav-details hk-account-dropdown"><summary class="hk-account-trigger" aria-label="Tài khoản và cài đặt"><span class="hk-avatar">{% if hk_profile.avatar %}<img src="{{ hk_profile.avatar.url }}" alt="Ảnh đại diện của bạn">{% else %}{{ user.username|slice:':1'|upper }}{% endif %}</span>{% if hk_premium %}<span class="hk-mini-crown" title="Thành viên Premium">♛</span>{% endif %}<span aria-hidden="true">⌄</span></summary>
+<div class="hk-nav-flyout hk-account-flyout"><strong class="hk-account-name">{{ user.username }}{% if hk_premium %} · Premium{% endif %}</strong><span class="hk-role-label">{% if user.is_superuser %}Quản trị viên{% elif user.is_staff %}Nhân viên{% else %}Thành viên{% endif %}</span><a href="{% url 'hk_messages' %}">✉ Tin nhắn với cửa hàng <span id="hkUnreadMessages" data-source="{% url 'hk_unread_count' %}">{% if hk_unread_messages %}({{ hk_unread_messages }}){% endif %}</span></a><a href="{% url 'hk_notifications' %}">♢ Thông báo <span id="hkUnreadCount" data-source="{% url 'hk_unread_count' %}">{% if hk_unread_notifications %}({{ hk_unread_notifications }}){% endif %}</span></a><a href="{% url 'profile' %}">◉ Hồ sơ</a><a href="{% url 'settings_page' %}">⚙ Cài đặt</a><a href="{% url 'password_change' %}">Đổi mật khẩu</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="hk-account-logout" type="submit">Đăng xuất</button></form></div></details></li>
+{% else %}<li class="nav-item"><a class="btn nav-signin" href="{% url 'login' %}">Đăng nhập</a></li>{% endif %}
+<li class="nav-item"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Chuyển giao diện sáng tối">☾</button></li>
+</ul></div></div></nav>
+{% if messages %}<div class="container notices">{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">{{message}}</div>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<a class="hk-floating-wheel" href="{% if user.is_authenticated %}{% url 'wheel' %}{% else %}{% url 'login' %}{% endif %}" aria-label="Mở vòng quay may mắn" title="Vòng quay may mắn"><span aria-hidden="true">✦</span><small>Vòng quay</small></a>
+<footer class="site-footer"><div class="container"><div class="row gy-4"><div class="col-md-6"><a class="hk-footer-logo" href="{% url 'home' %}">HOAN KITCHEN<span>.</span></a><p class="hk-footer-slogan">Bếp nhà mình, ngon theo cách riêng.</p><p>Chút cảm hứng mỗi ngày, thêm niềm vui mỗi bữa.</p></div><div class="col-md-3"><h6>Cùng vào bếp</h6><a href="{% url 'recipe_list' %}">Thư viện công thức</a><a href="{% url 'planner' %}">Lên thực đơn</a><a href="{% url 'trends' %}">Món được yêu thích</a></div><div class="col-md-3"><h6>Góc thông minh</h6><a href="{% url 'chef' %}">Trợ lý Bếp AI</a><a href="{% url 'vision' %}">Nhận diện hình ảnh</a></div></div><hr><small>© 2026 HOAN KITCHEN · Dự án học tập, dữ liệu trải nghiệm nội bộ.</small></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script src="{% static 'js/main.js' %}?v=13.1-wheel-notifications"></script></body></html>

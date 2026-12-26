@@ -1,0 +1,20 @@
+{% extends 'intelligence/console_base.html' %}{% load commerce_extras %}
+{% block console_content %}
+<section class="console-panel hk-panel">
+<h2>Đơn hàng</h2><p>Chỉ giao dịch đã xác minh mới được tính vào doanh thu.</p>
+<div class="table-responsive"><table class="table hk-commerce-table">
+<thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái xử lý</th></tr></thead>
+<tbody>{% for o in page %}
+<tr>
+<td>#{{ o.pk }}<br><small>{{ o.created_at|date:'d/m/Y H:i' }}</small></td>
+<td>{{ o.user.username }}<br><small>{{ o.recipient_name }} · {{ o.phone }}</small><br><small>{{ o.address }}</small></td>
+<td>{% for line in o.lines.all %}{{ line.name_snapshot }} × {{ line.quantity }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+<td>{{ o.total_amount|vnd }} đ</td>
+<td>{% if o.payment %}<strong>{{ o.payment.get_status_display }}</strong><br><small>{{ o.payment.order_code }}</small>{% if o.payment.transaction_id %}<br><small>{{ o.payment.transaction_id }}</small>{% endif %}{% else %}<small>Đơn cũ / chưa có QR</small>{% endif %}</td>
+<td><form data-ajax-refresh=".console-main" method="post" action="{% url 'commerce_admin_order_status' o.pk %}">
+{% csrf_token %}<select name="status" class="form-select" aria-label="Trạng thái đơn {{ o.pk }}">{% for key,label in o.STATUSES %}<option value="{{ key }}" {% if key == o.status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<input class="form-control mt-1" name="payment_reference" aria-label="Mã chứng từ của đơn {{ o.pk }}" value="{{ o.payment_reference }}" placeholder="Mã chứng từ khi xác minh">
+<button class="btn-primary-dark mt-1">Cập nhật</button></form></td>
+</tr>{% empty %}<tr><td colspan="6">Chưa có đơn hàng.</td></tr>{% endfor %}</tbody></table></div>
+{% include 'commerce/admin_pages.html' %}
+</section>{% endblock %}

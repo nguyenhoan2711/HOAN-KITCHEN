@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}
+<section class="page-intro"><div class="container"><p class="eyebrow gold">LÊN KẾ HOẠCH THÔNG MINH</p><h1>Thực đơn <em>của bạn.</em></h1><p>Sắp xếp bữa ăn, tổng hợp nguyên liệu và mua sắm gọn hơn.</p></div></section>
+<section class="container section"><div class="row g-5"><div class="col-lg-6"><h2>Thêm <em>bữa ăn</em></h2>
+<form data-ajax-component="planner" method="post" action="{% url 'add_plan' %}" class="filter-panel">{% csrf_token %}
+<label for="planRecipeSearch">Tìm món ăn trong thư viện</label>
+<input id="planRecipeSearch" class="form-control" type="search" autocomplete="off" placeholder="Gõ tên món để tìm…" data-source="{% url 'planner_recipe_choices' %}">
+<label for="planRecipeSelect">Chọn công thức</label><select id="planRecipeSelect" name="recipe" class="form-select" required>{% for r in recipes %}<option value="{{r.pk}}">{{r.title}}</option>{% endfor %}</select>
+<p id="planRecipeSearchStatus" class="small-note" role="status">Nhập tên món để thu hẹp danh sách mà không tải lại trang.</p>
+<label>Ngày</label><input class="form-control" type="date" name="date" value="{{today|date:'Y-m-d'}}" required>
+<label>Bữa</label><select name="meal" class="form-select"><option value="breakfast">Bữa sáng</option><option value="lunch">Bữa trưa</option><option value="dinner">Bữa tối</option></select>
+<label>Số khẩu phần</label><input class="form-control" type="number" name="servings" value="2" min="1" max="30"><button class="btn-primary-dark mt-3">Lưu thực đơn</button></form>
+<div class="hk-panel mt-4"><h3>Lập thực đơn tự động</h3><p>Gợi ý từ công thức thật trong thư viện theo ngân sách/ngày. Không xóa lịch đã có.</p>
+<form method="post" data-ajax-component="planner" action="{% url 'auto_plan' %}" class="hk-auto-plan">{% csrf_token %}<label>Thời gian</label><select name="days" class="form-select"><option value="7">7 ngày – miễn phí</option><option value="30">30 ngày – Premium</option></select>
+<label>Số người ăn</label><input class="form-control" type="number" name="servings" value="2" min="1" max="12">
+<label>Ngân sách cả ngày (VNĐ)</label><input class="form-control" name="daily_budget" type="number" min="10000" step="10000" value="150000">
+<label>Chế độ ăn</label><select name="diet" class="form-select"><option value="">Tất cả</option><option value="vegetarian">Ăn chay</option></select>
+<button class="btn-primary-dark mt-3">Tạo lịch gợi ý</button></form><small>Thực đơn dựa trên ngân sách ước tính công thức và chỉ dẫn chế độ ăn, không phải lời khuyên dinh dưỡng cá nhân.</small></div><h3 class="mt-5">Lịch bữa ăn</h3>{% include 'planner/_meal_list.html' %}</div>
+<div class="col-lg-6"><h2>Danh sách <em>mua sắm</em></h2>{% include 'planner/_shopping_list.html' %}</div></div></section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% load commerce_extras %}{% block content %}
+<section class="page-intro"><div class="container"><p class="eyebrow gold">HOAN KITCHEN ♛ PREMIUM</p><h1>Thanh toán <em>an toàn</em></h1><p>Kiểm tra đúng gói, số tiền và mã giao dịch trước khi chuyển khoản.</p></div></section>
+<section class="container section"><div class="hk-payment-card hk-panel">
+<div class="hk-payment-facts"><div><small>Gói đã chọn</small><h2>{{ payment.subscription.plan.name }}</h2></div><div><small>Số tiền</small><h2>{{ payment.amount|vnd }} ₫</h2></div><div><small>Mã thanh toán</small><strong>{{ payment.order_code }}</strong></div><div><small>Hạn xử lý</small><strong>{{ payment.expires_at|date:'d/m/Y H:i' }}</strong></div></div>
+{% if qr_url %}<div class="hk-qr-panel"><img src="{{ qr_url }}" alt="Mã VietQR chuyển khoản cho gói Premium"><p>Quét QR bằng ứng dụng ngân hàng. Đối chiếu số tiền và nội dung <strong>{{ payment.order_code }}</strong>.</p></div>
+{% else %}<p class="alert alert-warning">Chưa cấu hình tài khoản nhận thanh toán. Quản trị viên cần thêm PREMIUM_BANK_ID, PREMIUM_BANK_ACCOUNT và PREMIUM_BANK_NAME trong .env.</p>{% endif %}
+<div class="hk-payment-status" id="hkPaymentStatus" data-source="{% url 'premium_payment_status' payment.pk %}">
+{% if payment.status == 'paid' %}<span class="hk-premium-pill">✓ Thanh toán đã xác minh, Premium đã kích hoạt</span>
+{% elif payment.status == 'demo' %}<span class="hk-premium-pill">✓ Kích hoạt thử nghiệm (không phải thanh toán thật)</span>
+{% else %}<strong>Đang chờ xác nhận giao dịch</strong><p>Hệ thống chỉ kích hoạt khi nhận thông báo thanh toán được xác thực từ nhà cung cấp. Chỉ quét QR hoặc chuyển khoản đơn thuần không đồng nghĩa hệ thống đã nhận được webhook.</p>{% endif %}</div>
+{% if demo_enabled and payment.status == 'pending' %}<div class="hk-demo-payment"><p>Chế độ kiểm thử dành cho đồ án — không chuyển tiền và không tính doanh thu thật.</p><form method="post" action="{% url 'premium_demo_payment' payment.pk %}" data-ajax-refresh="main">{% csrf_token %}<button class="btn-primary-dark">Kích hoạt Premium thử nghiệm</button></form></div>{% endif %}
+<a href="{% url 'premium' %}">← Trở lại các gói Premium</a></div></section>{% endblock %}

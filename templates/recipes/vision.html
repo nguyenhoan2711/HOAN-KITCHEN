@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Nhận diện món ăn và nguyên liệu | HOAN KITCHEN{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div class="container">
+    <p class="eyebrow gold">GỢI Ý CÔNG THỨC TỪ HÌNH ẢNH</p>
+    <h1>Nhận diện <em>thực phẩm.</em></h1>
+    <p>Chọn ảnh món ăn hoặc nguyên liệu để tự động phân tích và tìm công thức phù hợp.</p>
+  </div>
+</section>
+<section class="section container">
+  <div class="hk-vision-card">
+    <p>Ảnh chỉ được dùng để phân tích món ăn và nguyên liệu, không được lưu vào hồ sơ hay thư viện ảnh. Ảnh được nén trên thiết bị trước khi gửi; ảnh không rõ hoặc không phải thực phẩm sẽ được thông báo thay vì tự suy đoán.</p>
+    {% if not enabled %}<p class="alert alert-warning">{% if provider == 'gemini' %}Chưa cấu hình GEMINI_API_KEY.{% elif provider == 'openai' %}Chưa cấu hình OPENAI_API_KEY.{% else %}AI_PROVIDER không được hỗ trợ; hãy chọn gemini hoặc openai.{% endif %} Bạn vẫn có thể xem trước ảnh; cần cấu hình dịch vụ AI để phân tích.</p>{% endif %}
+    <form data-food-vision-form data-search-base="{% url 'recipe_list' %}" method="post" action="{% url 'recipe_vision_analyze' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label for="recipeVisionFile" class="form-label">Ảnh món ăn/nguyên liệu (JPG, JPEG, PNG, WebP; ảnh gốc tối đa 250 MB)</label>
+      <input data-food-vision-input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" name="image" class="form-control" id="recipeVisionFile" required>
+      <img data-food-vision-preview id="recipeVisionPreview" class="w-100 mt-3 d-none rounded" style="max-height:380px;object-fit:contain;background:#f2f3ed" alt="Ảnh món ăn hoặc nguyên liệu đã chọn">
+      <section data-food-vision-result id="recipeVisionResult" class="hk-vision-result d-none mt-3" aria-live="polite">
+        <h2 class="hk-vision-result-heading">KẾT QUẢ NHẬN DIỆN HÌNH ẢNH</h2>
+        <p data-food-vision-status class="hk-vision-status d-none" role="status" aria-live="polite"></p>
+        <div data-food-vision-result-content></div>
+      </section>
+    </form>
+  </div>
+</section>
+<script src="{% static 'js/food-vision.js' %}?v=vision-result-3" defer></script>
+{% endblock %}

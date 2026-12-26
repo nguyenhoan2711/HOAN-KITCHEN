@@ -1,0 +1,10 @@
+{% extends 'intelligence/console_base.html' %}
+{% block console_content %}<section class="account-card console-panel">
+<h2>Người dùng đã lưu và chia sẻ món</h2>
+<p>Chỉ ghi nhận chia sẻ thực hiện qua nút của HOAN KITCHEN; không thể biết người nhận hoặc các lượt chia sẻ ngoài website.</p>
+<div class="d-flex gap-3 flex-wrap mb-3"><a class="btn btn-outline-secondary" href="?kind=favorites">Đã yêu thích ({{ total_favorites }})</a><a class="btn btn-outline-secondary" href="?kind=shares">Đã chia sẻ ({{ total_shares }})</a></div>
+<form method="get" class="d-flex gap-2 mb-3"><input type="hidden" name="kind" value="{{kind}}"><input name="q" value="{{q}}" class="form-control" placeholder="Tìm tài khoản hoặc tên món" aria-label="Tìm tương tác"><button class="btn-primary-dark">Tìm</button></form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Tài khoản</th><th>Món ăn</th><th>Thời gian</th></tr></thead><tbody>
+{% for item in entries %}<tr><td>{% if item.user %}{{item.user.username}}{% else %}Khách chưa đăng nhập{% endif %}</td><td>{% if item.recipe %}<a href="{{item.recipe.get_absolute_url}}">{{item.recipe.title}}</a>{% else %}Không còn món ăn{% endif %}</td><td>{% if kind == 'shares' %}{{item.occurred_at|date:'d/m/Y H:i'}}{% else %}{{item.created_at|date:'d/m/Y H:i'}}{% endif %}</td></tr>{% empty %}<tr><td colspan="3">Chưa có dữ liệu tương tác.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="d-flex gap-3">{% if page_obj.has_previous %}<a href="?kind={{kind}}&q={{q|urlencode}}&page={{page_obj.previous_page_number}}">Trang trước</a>{% endif %}<span>Trang {{page_obj.number}} / {{page_obj.paginator.num_pages}}</span>{% if page_obj.has_next %}<a href="?kind={{kind}}&q={{q|urlencode}}&page={{page_obj.next_page_number}}">Trang sau</a>{% endif %}</div></section>{% endblock %}

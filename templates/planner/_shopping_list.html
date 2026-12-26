@@ -1,0 +1,5 @@
+<div id="shoppingList" aria-live="polite" class="ingredient-box">
+{% for item in shopping %}
+<form data-ajax-component="planner" method="post" action="{% url 'toggle_item' item.pk %}" class="shopping-row">{% csrf_token %}<button type="submit" class="check-btn" aria-label="Đánh dấu đã mua">{% if item.purchased %}☑{% else %}☐{% endif %}</button><span {% if item.purchased %}class="text-decoration-line-through"{% endif %}>{{item.ingredient.name}}</span><b>{{item.amount|floatformat:2}} {{item.unit}}</b></form>
+{% empty %}<p>Chọn “+ Mua sắm” từ một bữa ăn để tạo danh sách.</p>{% endfor %}
+</div>

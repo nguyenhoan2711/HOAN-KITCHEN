@@ -1,0 +1,45 @@
+{% extends "intelligence/console_base.html" %}
+{% block console_content %}
+<div class="account-card console-panel console-wide-panel">
+  <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center mb-3">
+    <div>
+      <p class="eyebrow green mb-2">Quản lý nhân sự</p>
+      <h2>Nhân viên</h2>
+      <p class="mb-0">Thêm, sửa và xóa quyền của nhân viên quản lý nội dung.</p>
+    </div>
+    <a class="btn-primary-dark" href="{% url 'console_employee_add' %}">+ Thêm nhân viên</a>
+  </div>
+  <form method="get" class="d-flex gap-2 mb-3"><input type="search" name="q" value="{{q}}" placeholder="Tìm tên hoặc email nhân viên" class="form-control" aria-label="Tìm nhân viên"><button class="btn-primary-dark">Tìm</button></form>
+  <div class="table-responsive console-data-table">
+    <table class="table align-middle">
+      <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Email</th><th>Nhóm quyền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <tbody>
+      {% for staff_item in staff %}
+        <tr>
+          <td>{{ staff_item.person.username }}</td>
+          <td>{{ staff_item.person.get_full_name|default:'—' }}</td>
+          <td>{{ staff_item.person.email|default:'—' }}</td>
+          <td><span class="status-pill active">{{ staff_item.role }}</span></td><td>{% if staff_item.person.is_active %}<span class="status-pill active">Đang hoạt động</span>{% else %}<span class="status-pill">Đã khóa</span>{% endif %}</td>
+          <td>
+            <a class="text-link-clean" href="{% url 'console_employee_edit' staff_item.person.pk %}">Sửa</a>
+            <form data-ajax-refresh=".console-main" method="post" action="{% url 'console_employee_delete' staff_item.person.pk %}" class="d-inline ms-3" onsubmit="return confirm('Xóa quyền nhân viên và khóa tài khoản này?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Xóa nhân viên</button></form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Chưa có nhân viên nào.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <nav class="console-pagination pagination-controls mt-3" aria-label="Phân trang nhân viên">
+    {% if page_obj.has_previous %}<a class="page-number" href="?q={{ q|urlencode }}&page={{ page_obj.previous_page_number }}">‹</a>{% endif %}
+    {% for page_num in page_range %}
+      {% if page_num == page_obj.paginator.ELLIPSIS %}<span class="page-ellipsis">…</span>
+      {% elif page_num == page_obj.number %}<span class="page-number active" aria-current="page">{{ page_num }}</span>
+      {% else %}<a class="page-number" href="?q={{ q|urlencode }}&page={{ page_num }}">{{ page_num }}</a>{% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}<a class="page-number" href="?q={{ q|urlencode }}&page={{ page_obj.next_page_number }}">›</a>{% endif %}
+  </nav>
+  <p class="small-note mt-3">Lưu ý: thao tác “Xóa nhân viên” được thực hiện theo kiểu xóa mềm, tức là khóa tài khoản và gỡ quyền nhân viên để không làm mất lịch sử dữ liệu.</p>
+</div>
+{% endblock %}

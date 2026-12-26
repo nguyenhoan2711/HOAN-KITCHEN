@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load intelligence_tags %}
+{% block content %}
+<section class="console-page">
+  <div class="container-fluid console-wrap">
+    <aside class="console-sidebar">
+      <div class="console-brand">
+        <div class="console-brand-mark">H</div>
+        <div>
+          <strong>HOAN KITCHEN</strong>
+          <small>Điều hành hệ thống</small>
+        </div>
+      </div>
+      <div class="console-userbox">
+        <p>Xin chào,</p>
+        <strong>{{ user.get_full_name|default:user.username }}</strong>
+        <small>{% if user.is_superuser %}Quản trị viên{% else %}Nhân viên{% endif %}</small>
+      </div>
+      <nav class="console-menu" tabindex="0" aria-label="Điều hướng điều hành – có thể cuộn">
+        <div class="console-menu-group">
+          <h6>Tổng quan</h6>
+          <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Bảng điều khiển</a>
+          <a href="{% url 'console_business_dashboard' %}" class="{% if request.resolver_match.url_name == 'console_business_dashboard' %}active{% endif %}">Dashboard sử dụng</a>
+          <a href="{% url 'commerce_admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'commerce_admin_dashboard' %}active{% endif %}">Kinh doanh & doanh thu</a>
+        </div>
+        <div class="console-menu-group">
+          <h6>Nội dung</h6>
+          {% for item in content_items %}
+            <a href="{% url item.url_name item.key %}" class="{% if section == item.key %}active{% endif %}">{{ item.label }}<span>{{ section_counts|get_item:item.key }}</span></a>
+          {% endfor %}
+        </div>
+        <div class="console-menu-group"><h6>Liên lạc</h6><a href="{% url 'hk_messages' %}">Tin nhắn</a><a href="{% url 'hk_notifications' %}">Thông báo</a></div>
+        <div class="console-menu-group">
+          <h6>Giá nguyên liệu</h6>
+          <a href="{% url 'console_prices' %}" class="{% if request.resolver_match.url_name == 'console_prices' %}active{% endif %}">Giá thị trường <span>FoodAPI</span></a>
+        </div>
+        {% if user.is_superuser %}
+        <div class="console-menu-group">
+          <h6>Thương mại & kinh doanh</h6>
+          <a href="{% url 'commerce_admin_list' 'san-pham' %}">Sản phẩm</a>
+          <a href="{% url 'commerce_admin_list' 'nha-cung-cap' %}">Nhà cung cấp</a>
+          <a href="{% url 'commerce_admin_orders' %}">Đơn hàng</a>
+          <a href="{% url 'commerce_admin_affiliate' %}">Affiliate & lượt nhấp</a>
+          <a href="{% url 'commerce_admin_list' 'hoa-hong' %}">Hoa hồng xác nhận</a>
+          <a href="{% url 'commerce_admin_list' 'goi-premium' %}">Gói Premium</a>
+          <a href="{% url 'commerce_admin_subscriptions' %}">Theo dõi Premium</a>
+          <a href="{% url 'commerce_admin_list' 'banner' %}">Banner & quảng cáo</a>
+          <a href="{% url 'commerce_admin_list' 'phan-thuong' %}">Vòng quay may mắn</a>
+          <a href="{% url 'commerce_admin_list' 'thu-chi' %}">Sổ thu – chi</a>
+          <a href="{% url 'commerce_admin_list' 'dinh-duong' %}">Dinh dưỡng</a>
+        </div>
+        {% endif %}
+        {% if account_items %}
+        <div class="console-menu-group">
+          <h6>Tài khoản & nhân sự</h6>
+          {% for item in account_items %}
+            <a href="{% url item.url_name %}" class="{% if request.resolver_match.url_name == item.url_name or section == item.key %}active{% endif %}">{{ item.label }}<span>{{ section_counts|get_item:item.key }}</span></a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+      </nav>
+    </aside>
+    <div class="console-main">
+      <div class="console-topbar">
+        <div>
+          <p class="eyebrow gold mb-1">HOAN KITCHEN • ĐIỀU HÀNH</p>
+          <h1>{{ console_title }}</h1>
+        </div>
+      </div>
+      {% block console_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

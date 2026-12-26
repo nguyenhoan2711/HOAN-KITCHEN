@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% load commerce_extras %}{% block content %}
+<section class="page-intro hk-premium-intro"><div class="container"><p class="eyebrow gold">♛ HOAN KITCHEN PREMIUM</p><h1>Chọn quyền lợi <em>của bạn</em></h1><p>Lập thực đơn, theo dõi bữa ăn, trải nghiệm không có banner quảng cáo tài trợ.</p>
+{% if is_premium %}<div class="hk-premium-pill">♛ Premium đang hoạt động</div>{% endif %}</div></section>
+<section class="container section hk-commerce">
+<div class="hk-plan-grid">{% for plan in plans %}<article class="hk-plan-card {% if plan.audience == 'family' %}featured{% endif %}">
+<div class="hk-plan-top"><span class="hk-crown">♛</span><span>{% if plan.audience == 'personal' %}Cá nhân{% elif plan.audience == 'student' %}Sinh viên{% elif plan.audience == 'family' %}Gia đình{% else %}Thành viên{% endif %}</span></div>
+<h2>{{ plan.name }}</h2><div class="hk-plan-price">{{ plan.monthly_price|vnd }} ₫<small> / 30 ngày</small></div>
+{% if plan.audience == 'family' %}<p class="hk-plan-quantity">Tối đa {{ plan.seats }} tài khoản, bao gồm chủ gói</p>{% elif plan.audience == 'student' %}<p class="hk-plan-quantity">01 tài khoản · giá dành cho sinh viên</p>{% else %}<p class="hk-plan-quantity">01 tài khoản</p>{% endif %}
+<p>{{ plan.description|linebreaksbr }}</p>
+{% if user.is_authenticated %}<form method="post" action="{% url 'premium_register' plan.pk %}">{% csrf_token %}<button class="btn-primary-dark w-100" type="submit">♛ Chọn gói này</button></form>
+{% else %}<a class="btn-primary-dark" href="{% url 'login' %}">Đăng nhập để đăng ký</a>{% endif %}
+</article>{% empty %}<div class="hk-panel"><p>Chưa có gói đang mở. Quản trị viên có thể thêm gói tại Điều hành → Gói Premium.</p></div>{% endfor %}</div>
+<p class="small-note mt-4">Sau khi chọn gói, hệ thống tạo mã QR thanh toán. Quét QR không tự kích hoạt; cần có xác nhận giao dịch hợp lệ từ cổng thanh toán. Mức phí và chính sách thử miễn phí do quản trị viên cấu hình. Đây là website đồ án.</p>
+{% if current %}<div class="hk-panel mt-4"><h2>Premium của tôi</h2>{% for item in current %}<div class="hk-premium-history"><span><strong>{{ item.plan.name }}</strong> · {{ item.get_status_display }}{% if item.ends_at %} · đến {{ item.ends_at|date:'d/m/Y H:i' }}{% endif %}</span>{% if item.status == 'pending' %}{% if item.payment %}<a class="hk-mini-action" href="{% url 'premium_payment' item.payment.pk %}">Thanh toán / xem trạng thái</a>{% endif %}{% endif %}</div>{% endfor %}</div>{% endif %}
+{% if family_subscription %}<div class="hk-panel mt-4"><h2>Thành viên gói gia đình</h2><p>Bạn có thể mời tối đa {{ family_subscription.plan.seats }} người, tính cả chủ gói.</p>
+<form data-ajax-refresh="main" method="post" action="{% url 'premium_invite_family' %}" class="hk-mail-form">{% csrf_token %}<label for="familyEmail">Email tài khoản thành viên</label><input id="familyEmail" class="form-control" type="email" name="email" required><button class="btn-primary-dark">Gửi lời mời</button></form>
+{% for seat in seats %}<p>{{ seat.email }} · {% if seat.accepted_at %}Đã chấp nhận{% else %}Chờ xác nhận{% endif %}</p>{% endfor %}</div>{% endif %}
+{% if invites %}<div class="hk-panel mt-4"><h2>Lời mời gia đình</h2>{% for seat in invites %}<div class="hk-premium-history"><span>{{ seat.subscription.user.username }} mời bạn dùng Premium gia đình</span><form method="post" action="{% url 'premium_accept_family' seat.pk %}" data-ajax-refresh="main">{% csrf_token %}<button class="btn-primary-dark">Chấp nhận</button></form></div>{% endfor %}</div>{% endif %}
+</section>{% endblock %}
